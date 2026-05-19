@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPSC Flashcards — 294 Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#F7F3EC;font-family:'DM Sans',system-ui,sans-serif;color:#1C1917;min-height:100vh;}
+
+/* ── Header ── */
+#header{background:#1C1917;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #D97706;position:sticky;top:0;z-index:100;}
+#header-title{font-family:'Libre Baskerville',serif;font-size:17px;color:#F5F0E8;letter-spacing:.03em;}
+#header-title span{color:#D97706;}
+#header-title small{margin-left:10px;font-size:12px;color:#8B7E6E;font-family:'DM Sans',sans-serif;font-weight:400;}
+#header-btns{display:flex;gap:8px;}
+
+/* ── Category tabs ── */
+#cats-wrap{background:#1C1917;border-bottom:1px solid #2C2825;}
+#cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 12px;}
+#cats::-webkit-scrollbar{display:none;}
+
+/* ── Buttons shared ── */
+.hbtn{background:#2C2825;border:1px solid #3D3730;color:#C9B99A;padding:6px 14px;border-radius:6px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;}
+.hbtn:hover{background:#3D3730;color:#F5F0E8;}
+.catbtn{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:500;white-space:nowrap;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s;background:#2C2825;color:#8B7E6E;}
+.catbtn:hover{color:#F5F0E8;background:#3D3730;}
+.catbtn.on{background:#D97706;color:#1C1917;font-weight:600;}
+.fbtn{padding:4px 10px;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid #D4C9B8;background:transparent;color:#8B7E6E;font-family:'DM Sans',sans-serif;transition:all .12s;}
+.fbtn:hover{border-color:#8B7E6E;}
+.fbtn.on{background:#1C1917;color:#F5F0E8;border-color:#1C1917;}
+
+/* ── Progress ── */
+#prog-section{background:#FAF6EE;padding:10px 20px;border-bottom:1px solid #EDE8E0;}
+#prog-stats{display:flex;gap:14px;margin-bottom:7px;font-size:12px;color:#6B5E4E;align-items:center;}
+.stat{display:flex;align-items:center;gap:4px;}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+#prog-bar-outer{height:5px;background:#E8E0D0;border-radius:3px;overflow:hidden;display:flex;}
+#prog-known-bar{height:100%;background:#16A34A;transition:width .4s ease;}
+#prog-review-bar{height:100%;background:#EA580C;transition:width .4s ease;}
+
+/* ── Main area ── */
+#main{padding:16px;max-width:580px;margin:0 auto;}
+#card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+#card-counter{font-size:12px;color:#8B7E6E;font-weight:500;}
+#filter-btns{display:flex;gap:4px;}
+
+/* ── Flip card ── */
+#flip-container{perspective:1100px;width:100%;height:290px;cursor:pointer;margin-bottom:12px;}
+#flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.42s cubic-bezier(0.4,0,0.2,1);}
+#flip-inner.flipped{transform:rotateY(180deg);}
+.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;box-shadow:0 4px 20px rgba(0,0,0,0.08),0 1px 4px rgba(0,0,0,0.06);}
+#face-front{background:#FFFFFF;border:1.5px solid #E8E0D0;}
+#face-back{transform:rotateY(180deg);background:#FFFDF7;}
+
+.cat-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:4px;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px;width:fit-content;}
+#q-cat-tag{margin-bottom:14px;}
+#a-cat-tag{margin-bottom:10px;}
+#question-text{font-family:'Libre Baskerville',serif;font-size:15.5px;line-height:1.7;color:#1C1917;flex:1;}
+#flip-hint{margin-top:10px;font-size:11px;color:#B0A090;text-align:right;}
+#answer-text{font-size:14.5px;line-height:1.7;color:#2C2518;flex:1;overflow-y:auto;}
+#answer-text::-webkit-scrollbar{width:3px;}
+#answer-text::-webkit-scrollbar-thumb{background:#D4C9B8;border-radius:2px;}
+#ans-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9B8E7E;margin-bottom:10px;}
+
+/* ── Empty state ── */
+#empty-state{height:290px;background:#FFF;border-radius:14px;border:1.5px dashed #D4C9B8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8B7E6E;margin-bottom:12px;}
+#empty-icon{font-size:28px;}
+#empty-text{font-size:14px;}
+
+/* ── Nav buttons ── */
+#nav-row{display:flex;gap:8px;margin-bottom:8px;}
+.nbtn{width:44px;height:44px;border-radius:8px;border:1.5px solid #D4C9B8;background:#FFF;cursor:pointer;font-size:16px;color:#6B5E4E;transition:all .12s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nbtn:hover{border-color:#8B7E6E;background:#FAF6EE;}
+.nbtn:active{transform:scale(0.95);}
+#flip-btn{flex:1;height:44px;border-radius:8px;background:#1C1917;border:none;color:#F5F0E8;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .12s;letter-spacing:.02em;}
+#flip-btn:hover{background:#2C2825;}
+#flip-btn:active{transform:scale(0.98);}
+
+/* ── Mark buttons ── */
+#mark-row{display:flex;gap:8px;}
+.mbtn{flex:1;height:44px;border-radius:8px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.mbtn:active{transform:scale(0.97);}
+#btn-review{background:#fff4ee;border:1.5px solid #ea580c;color:#c2400a;}
+#btn-review:hover{background:#ffede0;}
+#btn-known{background:#effaf4;border:1.5px solid #16a34a;color:#145d2e;}
+#btn-known:hover{background:#dffaec;}
+
+/* ── Keyboard hints ── */
+#kbd-hint{text-align:center;font-size:11px;color:#B0A090;margin-top:14px;line-height:1.9;}
+kbd{background:#EDE8E0;border:1px solid #D4C9B8;border-radius:3px;padding:1px 5px;font-family:monospace;font-size:10px;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="header">
+  <div id="header-title">
+    UPSC <span>Flashcards</span>
+    <small>294 cards</small>
+  </div>
+  <div id="header-btns">
+    <button class="hbtn" id="shuffle-btn">⇄ Shuffle</button>
+    <button class="hbtn" id="reset-btn" style="display:none">↺ Reset</button>
+  </div>
+</div>
+
+<!-- Category tabs -->
+<div id="cats-wrap"><div id="cats"></div></div>
+
+<!-- Progress -->
+<div id="prog-section">
+  <div id="prog-stats">
+    <span class="stat"><span class="dot" style="background:#16A34A"></span>Known: <strong id="stat-known" style="color:#1C1917;margin-left:2px">0</strong></span>
+    <span class="stat"><span class="dot" style="background:#EA580C"></span>Review: <strong id="stat-review" style="color:#1C1917;margin-left:2px">0</strong></span>
+    <span class="stat"><span class="dot" style="background:#C0B5A4"></span>Unseen: <strong id="stat-unseen" style="color:#1C1917;margin-left:2px">0</strong></span>
+    <span style="margin-left:auto;font-weight:600;color:#1C1917" id="stat-pct">0%</span>
+  </div>
+  <div id="prog-bar-outer">
+    <div id="prog-known-bar" style="width:0%"></div>
+    <div id="prog-review-bar" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- Main -->
+<div id="main">
+  <div id="card-meta">
+    <span id="card-counter">Card 1 of 294</span>
+    <div id="filter-btns">
+      <button class="fbtn on" data-mode="all">All</button>
+      <button class="fbtn" data-mode="unseen">Unseen</button>
+      <button class="fbtn" data-mode="review" id="review-filter-btn">Review (0)</button>
+    </div>
+  </div>
+
+  <!-- Flip card -->
+  <div id="flip-container">
+    <div id="flip-inner">
+      <div class="face" id="face-front">
+        <div class="cat-tag" id="q-cat-tag"></div>
+        <div id="question-text"></div>
+        <div id="flip-hint">tap or <kbd>space</kbd> to flip</div>
+      </div>
+      <div class="face" id="face-back">
+        <div class="cat-tag" id="a-cat-tag"></div>
+        <div id="ans-label">Answer</div>
+        <div id="answer-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state (hidden by default) -->
+  <div id="empty-state" style="display:none">
+    <div id="empty-icon">🎉</div>
+    <div id="empty-text">No cards match.</div>
+  </div>
+
+  <!-- Nav -->
+  <div id="nav-row">
+    <button class="nbtn" id="prev-btn">←</button>
+    <button id="flip-btn">Show Answer</button>
+    <button class="nbtn" id="next-btn">→</button>
+  </div>
+
+  <!-- Mark -->
+  <div id="mark-row">
+    <button class="mbtn" id="btn-review">✗ &nbsp;Review Again</button>
+    <button class="mbtn" id="btn-known">✓ &nbsp;Got It</button>
+  </div>
+
+  <!-- Keyboard hints -->
+  <div id="kbd-hint">
+    <kbd>←</kbd> <kbd>→</kbd> navigate &nbsp;·&nbsp;
+    <kbd>Space</kbd> flip &nbsp;·&nbsp;
+    <kbd>K</kbd> got it &nbsp;·&nbsp;
+    <kbd>R</kbd> review
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const CARDS = [
+  {id:"M1",cat:"Misc",q:"The Clausius-Clapeyron relation underpins which climate feedback — positive or negative?",a:"Positive. Warming → atmosphere holds more water vapour (a GHG itself) → further warming. A vicious amplifying cycle."},
+  {id:"M2",cat:"Misc",q:"The National Test House (NTH) is specifically designated for food safety and quality testing. True or False?",a:"False. NTH handles industrial testing, calibration, and quality evaluation — not food safety."},
+  {id:"M3",cat:"Misc",q:"The Konyaks are of which racial stock, and in which district of Nagaland do they primarily live?",a:"Mongoloid stock; Mon district of Nagaland. Also found in Myanmar and Tirap/Changlang districts of Arunachal Pradesh."},
+  {id:"M4",cat:"Misc",q:"VisioNXT is associated with which institution?",a:"National Institute of Fashion Technology (NIFT). It is NIFT's fashion forecasting initiative."},
+  {id:"M5",cat:"Misc",q:"The CCAC — behind AQMx — targets which four Short-Lived Climate Pollutants (SLCPs)?",a:"Methane, black carbon, HFCs, and tropospheric ozone. CCAC is a UNEP initiative with 182+ government partners."},
+  {id:"M6",cat:"Misc",q:"How many National Florence Nightingale Awards are given in total, and what is the cash component?",a:"15 awards; ₹1,00,000 cash + Certificate of Merit + medal. Instituted 1973 by Ministry of Health and Family Welfare."},
+  {id:"M7",cat:"Misc",q:"BepiColombo will study which planet, and which two spacecraft had previously visited it?",a:"Mercury. Only NASA's Mariner 10 (1974–75, first close-up images) and MESSENGER had previously visited."},
+  {id:"M8",cat:"Misc",q:"BepiColombo uses which propulsion system during its voyage to Mercury?",a:"Solar-Electric Propulsion (SEP), combined with traditional chemical rocket units."},
+  {id:"M9",cat:"Misc",q:"How many lunar satellites in ESA's Moonlight LCNS constellation, and what is the first spacecraft?",a:"~5 satellites; first is Lunar Pathfinder (a communications relay satellite). Aims to support 400+ moon missions over 20 years."},
+  {id:"M10",cat:"Misc",q:"The National Agriculture Code (NAC) is prepared by BIS or the Ministry of Agriculture?",a:"Bureau of Indian Standards (BIS) — not the Ministry of Agriculture. Modelled on the National Building Code."},
+  {id:"M11",cat:"Misc",q:"Under BNS, which section deals with abetment of suicide and what is the maximum imprisonment?",a:"Section 108; maximum 10 years imprisonment and fine. Similar to Section 306 IPC."},
+  {id:"M12",cat:"Misc",q:"The Codex Alimentarius Commission (CAC) was jointly founded by which two UN bodies?",a:"FAO and WHO."},
+  {id:"M13",cat:"Misc",q:"In the Manki-Munda system of the Ho Adivasi community, what is a 'Pir'?",a:"A group of 8–15 villages presided over by a Manki (regional chief). Mundas are hereditary village headmen. Codified by Wilkinson's Rules in 1833."},
+  {id:"M14",cat:"Misc",q:"The NCMC was a statutory body even before 2025. True or False?",a:"False. It became statutory only under the Disaster Management (Amendment) Act, 2025. Before 2025 it was merely an executive arrangement."},
+  {id:"M15",cat:"Misc",q:"Who chairs the NCMC — Prime Minister, Home Minister, or Cabinet Secretary?",a:"The Cabinet Secretary. (Trap: NOT the PM or Home Minister.)"},
+  {id:"M16",cat:"Misc",q:"The Commission of Railway Safety (CRS) functions under which Ministry?",a:"Ministry of Civil Aviation — not Ministry of Railways."},
+  {id:"M17",cat:"Misc",q:"The National Building Code (NBC) 2016 mandates halons as fire extinguishers in residential buildings. True or False?",a:"False. NBC does not mandate halons due to their very high Ozone-Depleting Potential (ODP). It promotes eco-friendly alternatives."},
+  {id:"M18",cat:"Misc",q:"The BWC was the first multilateral treaty to ban which category of weapons?",a:"Biological and toxin weapons — first treaty to categorically ban an entire class of WMDs. 189 states party as of May 2025."},
+  {id:"M19",cat:"Misc",q:"Under RPwD Rules 2024, what colour UDID card is issued for disability level 40–79%?",a:"Yellow. White = below 40%; Blue = 80% and above."},
+  {id:"M20",cat:"Misc",q:"I4C operates under which Ministry?",a:"Ministry of Home Affairs (MHA). Located in New Delhi."},
+  {id:"M21",cat:"Misc",q:"The Igla-S is classified as what type of weapon system?",a:"Man-portable, shoulder-launched surface-to-air missile (MANPADS/SAM). Received by Indian Army to counter drones, helicopters, and jets."},
+  {id:"M22",cat:"Misc",q:"The AWC is coordinated in India by ZSI and Wetlands International. True or False?",a:"False. Coordinated by BNHS (Bombay Natural History Society) and Wetlands International — not ZSI."},
+  {id:"M23",cat:"Misc",q:"Which country was the first outside India where UPI became operational?",a:"Bhutan. Other countries: Singapore, UAE, Nepal, France, Sri Lanka, Mauritius."},
+  {id:"M24",cat:"Misc",q:"NMEO-Oilseeds provides direct cultivation subsidies to farmers. True or False?",a:"False. Funds go to post-harvest and oil extraction infrastructure through FPOs and cooperatives — no direct farmer subsidies."},
+  {id:"M25",cat:"Misc",q:"What is the duration of NMEO-Oilseeds and its 2030–31 production target?",a:"7 years (2024–25 to 2030–31); target is 69.7 MT (up from 39 MT). Budget: ₹10,103 crore."},
+  {id:"M26",cat:"Misc",q:"Name the five national cooperatives that promote NCOL.",a:"NAFED, NDDB, NCDC, GCMMF (Amul), and NCCF."},
+  {id:"M27",cat:"Misc",q:"Paris Club: established which year, how many members, is India a member?",a:"1956; 22 members (mostly Western/OECD nations). India is an observer, NOT a member. Deals only with government-to-government (sovereign) debt."},
+  {id:"M28",cat:"Misc",q:"Lake Lonar (Maharashtra) holds which unique global distinction?",a:"The only known saline crater lake in the world. Formed by meteorite impact ~50,000 years ago. Diameter: 1.2 km; Depth: 150 m. Water is 7× saltier than seawater."},
+  {id:"M29a",cat:"Misc",q:"ABHA is a 12-digit number, like Aadhaar. True or False?",a:"False. ABHA is 14 digits. Aadhaar is 12. Examiners frequently swap the digit counts to confuse aspirants."},
+  {id:"M29b",cat:"Misc",q:"Creating an ABHA automatically makes a citizen eligible for Ayushman Bharat PM-JAY. True or False?",a:"False. ABHA is only a record-linking number. PM-JAY eligibility is determined separately, based on SECC 2011 data."},
+  {id:"M30",cat:"Misc",q:"The GI tag for Kala Namak (Buddha) Rice covers how many UP districts, and when was it granted?",a:"11 districts; GI tag granted in 2013. Cultivated in the Terai region of UP. Rich in iron, zinc; low glycemic index."},
+  {id:"M31a",cat:"Misc",q:"GANHRI grades national human rights institutions based on which principles?",a:"The Paris Principles (adopted by UNGA in 1993). GANHRI established 1993, headquartered in Geneva. OHCHR acts as its Secretariat."},
+  {id:"M31b",cat:"Misc",q:"GANHRI is a specialised agency of the United Nations. True or False?",a:"False. GANHRI is a non-governmental, member-based network — NOT a UN specialised agency."},
+  {id:"M32",cat:"Misc",q:"Climate Promise 2025 is led by which UN body?",a:"UNDP (UN Development Programme). Supports developing countries in preparing enhanced NDCs under the Paris Agreement."},
+  {id:"M33",cat:"Misc",q:"INS Aridhaman is India's second or third nuclear-powered ballistic missile submarine?",a:"Third (Arihant-class SSBN — nuclear-powered ballistic missile submarine)."},
+  {id:"M34",cat:"Misc",q:"CATS Warrior is a torpedo. True or False?",a:"False. It is an unmanned combat aerial vehicle (UCAV) — a 'loyal wingman' under the Combat Air Teaming System (CATS) by HAL."},
+  {id:"M35",cat:"Misc",q:"What is Takshak, and for which class of submarines is it designed?",a:"Electronic Heavy Weight Torpedo (EHWT) — next-generation submarine-launched torpedo for Kalvari-class submarines. Anti-submarine and anti-ship operations."},
+  {id:"M36",cat:"Misc",q:"What declaration did the 12th Regional 3R Forum adopt, and what is its circular economy target year?",a:"The Jaipur Declaration (2025); targets circular economy across Asia-Pacific by 2035. Led by UNCRD."},
+  {id:"M37",cat:"Misc",q:"India's largest floating solar park: name, river, state, target capacity?",a:"Omkareshwar Floating Solar Park; Narmada River; Khandwa district, Madhya Pradesh; target 600 MW. Surpassed Ramagundam (Telangana, 100 MW)."},
+  {id:"M38",cat:"Misc",q:"Champaner-Pavagarh Archaeological Park's unique distinction among Islamic cities in India?",a:"Only complete and unchanged Islamic pre-Mughal city in India. Located in Gujarat; UNESCO World Heritage Site since 2004."},
+  {id:"M39",cat:"Misc",q:"The ₹1 Lakh Crore RDI Scheme provides direct grants to the private sector for R&D. True or False?",a:"False. Strictly a financing mechanism — concessional loans, refinancing, and equity financing. No grants or PLI. Nodal agency: DST."},
+  {id:"M40a",cat:"Misc",q:"Per ISFR 2023, what % is under forest cover (excluding tree cover)? Total with tree cover?",a:"Forest cover: 21.76% (7,15,342 sq km). Total including tree cover: 25.17% (8,27,357 sq km)."},
+  {id:"M40b",cat:"Misc",q:"Per ISFR 2023, which state had maximum forest cover increase, and which had maximum decrease?",a:"Maximum increase: Chhattisgarh (+683.62 sq km). Maximum decrease: Madhya Pradesh (−612.41 sq km)."},
+  {id:"M41",cat:"Misc",q:"INS Anjadip is classified as what type of vessel, and what is its primary function?",a:"ASW (Anti-Submarine Warfare) shallow water craft — coastal surveillance and submarine detection. INS Mahe is also in this category."},
+  {id:"M42",cat:"Misc",q:"Distinguish Operation Shiva from Operation Keller.",a:"Operation Shiva: Indian Army's security arrangement for the annual Amarnath Yatra. Operation Keller: counter-insurgency in Shopian district; neutralized 3 LeT terrorists — NOT linked to Pahalgam attack masterminds."},
+  {id:"M43a",cat:"Misc",q:"Pandavula Gutta geo-heritage site: which state, and what is it known for?",a:"Telangana. Older than the Himalayan hills; known for ancient rock paintings depicting wildlife, symbols, and weapons."},
+  {id:"M43b",cat:"Misc",q:"Ramgarh Crater geo-heritage site: which state, diameter, and age?",a:"Rajasthan. Diameter: 3 km. Formed approximately 165 million years ago due to meteor impact."},
+  {id:"M43c",cat:"Misc",q:"Badlands of Karai Formation geo-heritage site: which district/state, and for what fossils?",a:"Perambalur district, Tamil Nadu. Known for Cretaceous fossils; part of the Uttatur Group in the Cauvery Basin."},
+  {id:"M44",cat:"Misc",q:"Which city was historically known as Azimabad, and what was it renowned for?",a:"Patna. It was a renowned hub for Persian education."},
+  {id:"M45",cat:"Misc",q:"What is the Wadge Bank, and what was significant about the 1976 India-Sri Lanka agreement?",a:"A rich fishing bank lying south of Kanyakumari. The 1976 agreement gave Wadge Bank to India with exclusive sovereign rights."},
+  {id:"IR1",cat:"International Relations",q:"Which city hosts five UN agencies — the ILO, ITU, WHO, WIPO, and WMO?",a:"Geneva. Washington DC hosts IMF and World Bank; Rome hosts FAO and IFAD."},
+  {id:"IR2",cat:"International Relations",q:"ICAO is in Montreal. Its maritime counterpart (shipping safety/marine pollution) is in which city?",a:"London — the International Maritime Organization (IMO). UPU (postal) is in Bern; UNIDO (industrial development) is in Vienna."},
+  {id:"IR3",cat:"International Relations",q:"Which UN agency is headquartered in Madrid, and what was its former name?",a:"UN Tourism (formerly UNWTO — UN World Tourism Organization)."},
+  {id:"IR4",cat:"International Relations",q:"The East Asia Summit (EAS) was established in which year, and how many non-ASEAN members does it have?",a:"2005; 8 non-ASEAN members: India, China, Japan, South Korea, Australia, New Zealand, USA, Russia."},
+  {id:"IR5",cat:"International Relations",q:"Beyond the founding BRICS 5, name the six expansion members of the New Development Bank (NDB).",a:"Bangladesh, UAE, Egypt, Algeria, Colombia, Uzbekistan. Prospective members: Uruguay and Ethiopia."},
+  {id:"IR6",cat:"International Relations",q:"Israel holds a notable first in India's BIA history in 2025. What is it?",a:"First OECD member state with which India signed a Bilateral Investment Agreement (BIA)."},
+  {id:"IR7",cat:"International Relations",q:"Turkey is a member of OECD. True or False?",a:"True. Turkey is one of the 14 Western European OECD members."},
+  {id:"IR8",cat:"International Relations",q:"The Tianjin Declaration: adopted at which forum, and what was its key significance for India?",a:"25th SCO Summit, Tianjin, China. SCO members unequivocally condemned the April 22, 2025 Pahalgam terrorist attack."},
+  {id:"IR9",cat:"International Relations",q:"The Rio de Janeiro Declaration (2025) belongs to the IBSA framework. True or False?",a:"False. It belongs to the BRICS framework (BRICS Summit 2025, hosted by Brazil). IBSA is a separate forum."},
+  {id:"IR10",cat:"International Relations",q:"The Doha Political Declaration (2025) was coordinated by which UN department?",a:"UN DESA (Department of Economic and Social Affairs), at the World Summit for Social Development 2025."},
+  {id:"IR11",cat:"International Relations",q:"Ubuntu, invoked in the G20 Johannesburg Declaration, translates to what?",a:'"I am because we are." Theme: "Solidarity, Equality, Sustainability."'},
+  {id:"IR12",cat:"International Relations",q:"As of May 2026, how many EU member states do NOT use the Euro, and which are they?",a:"Six: Denmark, Sweden, Poland, Czech Republic, Hungary, Romania."},
+  {id:"IR13",cat:"International Relations",q:"The Goldsmid Line demarcates the border between which two countries?",a:"Pakistan and Iran. Demarcated in 1871 between British-controlled Balochistan and the Persian Empire."},
+  {id:"IR14",cat:"International Relations",q:"The IFD Agreement at the WTO is binding on all WTO members. True or False?",a:"False. Plurilateral — binding only on its 129 participants (JSI process). India opposes it: WTO is for trade not investment; JSI bypasses consensus-based decision-making."},
+  {id:"EC1",cat:"Economy",q:"Which state borrowing facility uses the CSF as collateral and has the lowest interest rate?",a:"Special Drawing Facility (SDF), at Repo Rate minus 1%. Overdraft = Repo + 2%; WMA = Repo Rate."},
+  {id:"EC2",cat:"Economy",q:"State governments can issue Treasury Bills for short-term borrowing. True or False?",a:"False. Only the Central Government issues T-Bills. States use WMA (short-term) and SDLs (long-term)."},
+  {id:"EC3",cat:"Economy",q:"A Credit-Deposit Ratio (CDR) of ~81.75% indicates weak lending by banks. True or False?",a:"False. High CDR = strong credit growth. The problem is weak deposit mobilisation — households shifting savings to MFs/SIPs."},
+  {id:"EC4",cat:"Economy",q:"In FY 2024–25, remittances constituted more than half of India's total invisible receipts. True or False?",a:"False. Services exports ($387.5 bn) are the largest. Remittances ($135.4 bn) are well under half of the $576.5 bn total."},
+  {id:"EC5",cat:"Economy",q:"In India's R&D expenditure (2020–21), which sector contributes most?",a:"Central Government (43.7%), then Private Sector (36.4%), Higher Education (8.8%), State Sector (6.7%), Public Sector Industry (4.4%)."},
+  {id:"EC6",cat:"Economy",q:"A DRHP must disclose the final IPO issue price. True or False?",a:"False. The DRHP deliberately omits the final issue price and exact share count — determined later through book building."},
+  {id:"EC7",cat:"Economy",q:"The Grey Market Premium (GMP) of an IPO is regulated by SEBI. True or False?",a:"False. GMP operates entirely outside SEBI's regulatory framework — no legal protection for participants."},
+  {id:"EC8",cat:"Economy",q:"Who chairs the PRB, under which Act was it established, and what is its composition?",a:"RBI Governor (ex-officio chair). Payment and Settlement Systems Act, 2007. Composition: 3 from RBI (Governor + Deputy Governor + 1 official) + 3 Central Government nominees = 6 members."},
+  {id:"EC9",cat:"Economy",q:"When market interest rates rise, what happens to bond prices?",a:"Bond prices fall. Market interest rates/yields and bond prices move in opposite directions."},
+  {id:"EC10",cat:"Economy",q:"Who notifies the Cost Inflation Index — CBDT or the Labour Bureau?",a:"CBDT (Central Board of Direct Taxes) under the Ministry of Finance. Not the Labour Bureau."},
+  {id:"EC11a",cat:"Economy",q:"What did the EU exclude from tariff concessions in the India-EU FTA?",a:"Meat and meat offal, dairy products, honey, rice, sugar, and tobacco."},
+  {id:"EC11b",cat:"Economy",q:"What sectors did India safeguard/exclude in the India-EU FTA?",a:"Beef and poultry, dairy, fish and seafood, cereals (rice/wheat), fruits, vegetables, nuts, edible oils, tea, coffee, spices, and tobacco."},
+  {id:"EC12a",cat:"Economy",q:"What is the formula for Balance of Trade (BOT), and what is its alternative name?",a:"BOT = Goods Exports − Goods Imports. Also called the Merchandise Trade Balance."},
+  {id:"EC12b",cat:"Economy",q:"What is the formula for Current Account Balance (CAB)?",a:"CAB = BOT + Balance on Invisibles (net services + net income + net transfer payments/remittances)."},
+  {id:"EC12c",cat:"Economy",q:"What is the formula for BoP, and what is the 'Russian doll' logic behind the three trade formulas?",a:"BoP = CAB + Capital Account Balance. Russian doll: BOT sits inside CAB, which sits inside BoP — each formula contains the previous one."},
+  {id:"EC13a",cat:"Economy",q:"Give four examples of money market instruments (maturity ≤1 year).",a:"T-Bills, Commercial Paper (CP), Certificates of Deposit (CDs), Call Money. Others: Notice Money, Cash Management Bills, Repo, TREPS."},
+  {id:"EC13b",cat:"Economy",q:"Give four examples of capital market instruments (maturity >1 year).",a:"Equity Shares, G-Secs (dated), State Development Loans (SDLs), Corporate Bonds. Others: REITs, InvITs, Sovereign Gold Bonds, ETFs."},
+  {id:"EC14",cat:"Economy",q:"State Development Loans (SDLs) — are they tradeable?",a:"Yes. SDLs are tradeable in the secondary market, like Central Government dated securities."},
+  {id:"EC15",cat:"Economy",q:"What is a Total Return Swap, and why is it relevant to India's corporate bond market?",a:"Gives synthetic exposure to an asset's returns without owning it, in exchange for a periodic fee. Makes corporate bond market participation cheaper and easier, boosting liquidity."},
+  {id:"CP1a",cat:"Constitution & Polity",q:"EVMs are programmed to record a maximum of how many votes per minute?",a:"4–5 votes per minute. (NOT 15 — a common trap.)"},
+  {id:"CP1b",cat:"Constitution & Polity",q:"What is the maximum vote capacity of a single EVM unit, and on what power source does it run?",a:"3,840 votes maximum. Powered by a 6-volt alkaline battery — works without electricity supply."},
+  {id:"CP2",cat:"Constitution & Polity",q:"Foreigners Tribunals operate under which Act, and in which state do they currently exist?",a:"Foreigners (Tribunals) Order, 1964, under the Foreigners Act, 1946 (NOT the Citizenship Act, 1955). Currently only in Assam."},
+  {id:"CP3",cat:"Constitution & Polity",q:"Under Article 233, how many years of practice must an advocate have for direct appointment as District Judge?",a:"At least 7 years (NOT 10 — that is the Article 217 requirement for HC Judges). Government servants cannot apply via this direct route."},
+  {id:"CP4",cat:"Constitution & Polity",q:"For lower judiciary appointments (Art. 234), the Governor consults only the HC. True or False?",a:"False. Governor consults BOTH the HC AND the State Public Service Commission (SPSC). For District Judges (Art. 233), only the HC is consulted."},
+  {id:"CP5",cat:"Constitution & Polity",q:"Martial Law may suspend ordinary courts. Does a National Emergency have the same effect?",a:"No. National Emergency does NOT suspend ordinary law courts. Martial Law may do so. No constitutional grounds for Martial Law are specified."},
+  {id:"CP6",cat:"Constitution & Polity",q:"Which rights under Part III are enforceable against private persons as well as the State?",a:"Articles 15(2), 17, 19, 21, 23, and 24."},
+  {id:"CP7",cat:"Constitution & Polity",q:"The Unnikrishnan case (1993) held that free education under Article 21 applies up to which age?",a:"Age 14. (Mohini Jain (1992) extended it to all levels including professional education; Unnikrishnan modified this to restrict the FREE right to age 14.)"},
+  {id:"CP8",cat:"Constitution & Polity",q:"Under Article 231, Parliament can establish a common HC for which combinations?",a:"For two or more states, OR for two or more states and a Union Territory."},
+  {id:"CP9",cat:"Constitution & Polity",q:"Article 240 Regulations — can they repeal existing Parliamentary Acts for those UTs?",a:"Yes. Regulations under Article 240 have the force of a Parliamentary Act and can repeal or amend existing Parliamentary Acts for the applicable UTs."},
+  {id:"CP10",cat:"Constitution & Polity",q:"Article 240 applies to Delhi. True or False?",a:"False. Delhi is governed by Article 239AA. Article 240 applies to: A&N Islands, Lakshadweep, D&NH and D&D, Puducherry (conditional), and Ladakh."},
+  {id:"CP11",cat:"Constitution & Polity",q:"How does an Article 240 Regulation differ from an Article 123 Ordinance in duration and approval?",a:"Regulation: permanent, no Parliament approval needed, usable anytime. Ordinance: temporary (lapses in 6 weeks/6 months), requires parliamentary approval, only during recess."},
+  {id:"CP12",cat:"Constitution & Polity",q:"A Lok Sabha candidate forfeits the security deposit if they fail to get what fraction of valid votes?",a:"Less than one-sixth (1/6). Lok Sabha deposit: ₹25,000; Assembly deposit: ₹10,000."},
+  {id:"CP13",cat:"Constitution & Polity",q:"Fire Services appear in which schedule of the Constitution?",a:"12th Schedule — which lists the functions of municipal bodies."},
+  {id:"CP14",cat:"Constitution & Polity",q:"A three-line Whip cannot be issued for Presidential Elections. True or False?",a:"True. Whips cannot be issued for Presidential or Vice-Presidential elections."},
+  {id:"CP15",cat:"Constitution & Polity",q:"The Committee on Public Undertakings was established in which year on whose recommendation?",a:"1964, on the recommendation of the Krishna Menon Committee."},
+  {id:"CP16",cat:"Constitution & Polity",q:"The GSTAT President must meet which exact qualification?",a:"Must be either a sitting judge of the Supreme Court OR someone who has served as Chief Justice of a High Court."},
+  {id:"CP17",cat:"Constitution & Polity",q:"Income limit for free legal aid before the SC (Sec. 12, Legal Services Authorities Act 1987)?",a:"Below ₹5 lakh per annum. States prescribe their own limits for courts below the SC."},
+  {id:"CP18",cat:"Constitution & Polity",q:"The Speaker's salary: how is it determined, and from which fund is it paid?",a:"Determined by Parliament (Salaries and Allowances of Officers of Parliament Act, 1953). Once fixed, charged on (not voted from) the Consolidated Fund of India."},
+  {id:"CP19",cat:"Constitution & Polity",q:"Which parliamentary procedure is exclusively available in the Rajya Sabha — not the Lok Sabha?",a:"Special Mention. (Short Duration Discussion exists in both Houses — Rule 176 in RS, Rule 193 in LS — so it is NOT exclusive to RS.)"},
+  {id:"CP20a",cat:"Constitution & Polity",q:"The PMO is described as 'extra-constitutional.' What does this mean, and how was it created?",a:"The PMO has no mention in the Constitution. Created under Article 77(3) for secretarial assistance. Headed by the Principal Secretary to the PM."},
+  {id:"CP20b",cat:"Constitution & Polity",q:"What is the primary functional difference between the PMO and the Cabinet Secretariat?",a:"PMO: assists the PM specifically. Cabinet Secretariat: facilitates transaction of business across all Ministries, administers Allocation of Business Rules (1961), informs President/VP/all ministries. Headed by Cabinet Secretary."},
+  {id:"CP21",cat:"Constitution & Polity",q:"Recognised national party can nominate how many star campaigners compared to an unrecognised party?",a:"Recognised: up to 40. Unrecognised: up to 20. Travel expenses of star campaigners of recognised parties excluded from candidate's individual expenditure limit."},
+  {id:"CP22",cat:"Constitution & Polity",q:"Which National Commission discharges functions for the Anglo-Indian community?",a:"National Commission for Scheduled Castes (NCSC) under Article 338."},
+  {id:"CP23",cat:"Constitution & Polity",q:"State the three conditions, any ONE of which qualifies a party for National Party status.",a:"(1) 6% valid votes in 4+ states + 4 Lok Sabha seats. (2) 2% of total LS seats (currently 11 seats) from 3+ states. (3) Already recognised as State Party in 4+ states."},
+  {id:"CP24a",cat:"Constitution & Polity",q:"NOTA: first used in which state's by-election and year? First in an entire state election?",a:"Noksen Assembly constituency, Nagaland, 2013. First entire state: Goa (2017). First 100% Lok Sabha election: 2019."},
+  {id:"CP24b",cat:"Constitution & Polity",q:"The Supreme Court has disallowed NOTA in Rajya Sabha elections. True or False?",a:"True. NOTA is available only in direct elections — not in indirect elections like Rajya Sabha polls."},
+  {id:"CP25a",cat:"Constitution & Polity",q:"For how many seconds is a VVPAT slip visible before dropping into the sealed drop box?",a:"7 seconds. The slip displays the candidate's serial number, name, and election symbol."},
+  {id:"CP25b",cat:"Constitution & Polity",q:"How many polling stations per assembly segment undergo mandatory random VVPAT counting, and under which rule?",a:"5 randomly selected polling stations (SC increased from 1 to 5 before 2019 elections). Governed by Rule 49A of the Conduct of Elections Rules, 1961."},
+  {id:"CP26",cat:"Constitution & Polity",q:"The Prevention of Insults to National Honour Act, 1971 protects which three symbols?",a:"National Flag, Constitution of India, and National Anthem. Conviction: up to 3 years imprisonment + 6-year disqualification from contesting elections (RP Act 1951)."},
+  {id:"CP27",cat:"Constitution & Polity",q:"Which Article gives the President residuary power to fill governance vacuums in the State executive?",a:"Article 160 — allows the President, 'as he thinks fit,' to provide for the discharge of the Governor's functions in contingencies not covered by the Constitution."},
+  {id:"CP28",cat:"Constitution & Polity",q:"Public Debt of a State falls under which list of the Seventh Schedule?",a:"State List — an exclusive state subject. NOT the Concurrent List."},
+  {id:"CP29",cat:"Constitution & Polity",q:"Consultative Committees submit periodic reports to Parliament. True or False?",a:"False. They are informal forums — constituted by Ministry of Parliamentary Affairs, chaired by the concerned Minister. Do NOT submit any reports to Parliament."},
+  {id:"CP30",cat:"Constitution & Polity",q:"Under Article 312, can the AIJS include posts below that of a District Judge?",a:"No. Article 312 explicitly bars the AIJS from including any post inferior to that of a District Judge."},
+  {id:"CP31",cat:"Constitution & Polity",q:"India's longest-serving CM — who, how many years, and whose record did he surpass?",a:"Pawan Kumar Chamling (Sikkim), over 24 years (1994–2019). Surpassed Jyoti Basu (West Bengal, ~23 years, 1977–2000)."},
+  {id:"CP32",cat:"Constitution & Polity",q:"The Curative Petition concept: which case, and what are the three grounds?",a:"Rupa Ashok Hurra v. Ashok Hurra. Grounds: (1) violation of natural justice, (2) bias of presiding judge, (3) abuse of process of court. Must be certified by a Senior Advocate."},
+  {id:"CP33",cat:"Constitution & Polity",q:"Under the National Security Act, within how many days must grounds of detention be communicated?",a:"Within 5 days (extendable to 15 in exceptional cases). Advisory Board review within 3 weeks. Maximum detention: 12 months."},
+  {id:"CP34",cat:"Constitution & Polity",q:"Which special provision article was inserted for Mizoram by the 53rd Constitutional Amendment?",a:"Article 371G. (Trap: Manipur's statehood came via North-Eastern Areas (Reorganisation) Act, 1971 — NOT the 53rd Amendment.)"},
+  {id:"CP35",cat:"Constitution & Polity",q:"Is there an expenditure limit on political parties during elections?",a:"No. Limits apply to individual candidates (₹95 lakh for LS, ₹40 lakh for Assembly) — but NO specific limit on party-level election expenditure."},
+  {id:"CP36",cat:"Constitution & Polity",q:"Under which law is the 6-year term of Rajya Sabha members prescribed — the Constitution or the RP Act 1951?",a:"The RP Act 1951. The Constitution deliberately left the term duration to Parliament. NOT fixed in the Constitution itself."},
+  {id:"CP37",cat:"Constitution & Polity",q:"Who are the two ex-officio members of the Bar Council of India (BCI)?",a:"The Attorney General of India and the Solicitor General of India."},
+  {id:"CP38",cat:"Constitution & Polity",q:"Among NCW's 5 nominated members, are there mandatory caste-based reservations?",a:"Yes. At least 1 member must be from a Scheduled Caste (SC) and at least 1 from a Scheduled Tribe (ST) — mandatory under the NCW Act, 1990."},
+  {id:"CP39",cat:"Constitution & Polity",q:"Article 297(3) — who specifies India's territorial waters, continental shelf, and EEZ limits?",a:"Parliament of India specifies all three limits through legislation."},
+  {id:"CP40",cat:"Constitution & Polity",q:"Payment aggregators are licensed under which Act?",a:"Payment and Settlement Systems Act, 2007."},
+  {id:"CP41",cat:"Constitution & Polity",q:"What are the two versions of the National Anthem and their durations?",a:"Full: ~52 seconds. Short: ~20 seconds (first and last lines). Full version: major ceremonies, National Flag on parade, Presidential arrivals at State functions."},
+  {id:"CP42",cat:"Constitution & Polity",q:"Is it mandatory for the audience to stand when the National Anthem plays during a film?",a:"No — NOT mandatory when the Anthem is part of a newsreel or documentary sequence (treated as part of the film, not an independent ceremony)."},
+  {id:"CP43",cat:"Constitution & Polity",q:"Before and after which specific media event must the full National Anthem be played?",a:"Immediately before AND after the President addresses the nation over All India Radio."},
+  {id:"CP44a",cat:"Constitution & Polity",q:"Who was the first non-Congress CM in post-independence India, in which state and year?",a:"E.M.S. Namboodiripad (EMS); Kerala; 1957; Communist Party of India (CPI)."},
+  {id:"CP44b",cat:"Constitution & Polity",q:"What world-historical record did EMS Namboodiripad's 1957 Kerala government set?",a:"It was the first democratically elected Communist government in the world."},
+  {id:"CP45",cat:"Constitution & Polity",q:"A Curative Petition has a 30-day filing limit. True or False?",a:"False. A Review Petition has a 30-day limitation period. A Curative Petition has no such time limit — but requires Senior Advocate certification."},
+  {id:"CP46",cat:"Constitution & Polity",q:"The Rule of Lapse — what happens to unspent parliamentary grants at year-end?",a:"Unspent grants automatically expire and return to the Consolidated Fund of India."},
+  {id:"CP47",cat:"Constitution & Polity",q:"Court deposits and security deposits — do they belong to the Consolidated Fund or the Public Account?",a:"The Public Account of India. The Public Account also contains: Small Savings, Provident Funds, Reserve Funds, Departmental Deposits, Suspense & Miscellaneous, and Remittances."},
+  {id:"CP48",cat:"Constitution & Polity",q:"Can ministers be members of the Public Accounts Committee (PAC) or the Estimates Committee?",a:"No. Ministers are excluded from both PAC and Estimates Committee. They CAN sit on the Business Advisory Committee (BAC), Rules Committee, and Select/Joint Committees on Bills."},
+  {id:"CP49a",cat:"Constitution & Polity",q:"Can the Rajya Sabha pass a No-Confidence Motion or a Censure Motion against the government?",a:"No. Both are exclusive to the Lok Sabha. The RS can only pass a resolution — which has no constitutional force."},
+  {id:"CP49b",cat:"Constitution & Polity",q:"Can the Rajya Sabha move an Adjournment Motion or a Cut Motion?",a:"No. Both exclusive to Lok Sabha. Rajya Sabha's equivalent for urgent matters is Short Duration Discussion (Rule 176), which involves no voting."},
+  {id:"CP50",cat:"Constitution & Polity",q:"Three types of Whip, and on which occasion is a three-line Whip used?",a:"One-line (may abstain), Two-line (must be present), Three-line (must vote with party). Three-line: No-confidence motion, second reading of major Bills. CANNOT be issued for Presidential or Vice-Presidential elections."},
+  {id:"CP51",cat:"Constitution & Polity",q:"The CAG submits how many audit reports, to whom, and who lays them before Parliament?",a:"Three reports: Appropriation Accounts, Finance Accounts, Public Undertakings. Submitted to the President. President lays them before both Houses. Examined by PAC."},
+  {id:"CP52",cat:"Constitution & Polity",q:"Does the Citizen's Charter have statutory status under the RTI Act, 2005?",a:"No. Non-statutory, voluntary initiative. Originated in UK in 1991 (PM John Major); India adopted it in 1997. DARPG oversees formulation for Union Ministries."},
+  {id:"CP53",cat:"Constitution & Polity",q:"CBI — legal basis, state consent rule, and exception?",a:"Not a statutory body; derives powers from DSPE Act, 1946. Cannot operate in a state without that state's consent (Sec. 6 DSPE). Exception: both SC AND HCs can direct CBI investigation anywhere without state consent."},
+  {id:"CP54",cat:"Constitution & Polity",q:"Central Council of Local Government: when set up, under which article, and who chairs it?",a:"Set up 1954 under Article 263. Chairman: Union Minister of Urban Development."},
+  {id:"CP55",cat:"Constitution & Polity",q:"What is the only major state reservation law currently protected under the 9th Schedule?",a:"Tamil Nadu's 69% reservation law, inserted via the 76th Amendment Act, 1994."},
+  {id:"CP56",cat:"Constitution & Polity",q:"Arunachal Pradesh changed from 3-tier to 2-tier Panchayat in which year, and why?",a:"2018. The intermediate tier (block/taluka level) was abolished to save administrative costs."},
+  {id:"CP57",cat:"Constitution & Polity",q:"Padma Awards committee: who heads it, and can self-nominations be made?",a:"Committee constituted by PM; headed by Cabinet Secretary (includes Home Secretary). Self-nominations ARE permitted."},
+  {id:"CP58",cat:"Constitution & Polity",q:"Who was India's first Deputy PM, and what additional constitutional powers does the title confer?",a:"Sardar Vallabhbhai Patel. Confers seniority/political status ONLY — no additional constitutional powers. Person must already be a Cabinet Minister."},
+  {id:"CP59",cat:"Constitution & Polity",q:"Who creates Ministries/Departments of the Government of India?",a:"Created by the President on the advice of the Prime Minister (Allocation of Business Rules, 1961)."},
+  {id:"CP60",cat:"Constitution & Polity",q:"The Directorate General of Hydrocarbons (DGH): under which Ministry, established when?",a:"Under Ministry of Petroleum & Natural Gas; established 1993. Implements NELP and CBM policy; promotes unconventional hydrocarbons."},
+  {id:"CP61",cat:"Constitution & Polity",q:"Article 98(2) — who regulates recruitment of Parliament's secretarial staff?",a:"Parliament may do so by law. Until Parliament acts, the President may make rules after consulting Speaker/Chairman. NOT the Speaker or Chairman directly."},
+  {id:"CP62",cat:"Constitution & Polity",q:"What does Article 395 of the Constitution repeal?",a:"The Indian Independence Act, 1947 and the Government of India Act, 1935. Does NOT repeal the Abolition of Privy Council Jurisdiction Act, 1949."},
+  {id:"MH1",cat:"Modern History",q:"Francisco de Almeida's 'Blue Water' Policy meant prioritising sea routes over territorial control. True or False?",a:"True. Cartaz system — controlling the ocean was sufficient to control the spice trade; no need for land territories."},
+  {id:"MH2",cat:"Modern History",q:"Albuquerque secured Goa in 1510 from the sultan of which kingdom?",a:"Sultan of Bijapur (Yusuf Adil Shah)."},
+  {id:"MH3",cat:"Modern History",q:"Treaty of Bassein (1534): with whom was it signed, and what compelled them?",a:"Bahadur Shah, Sultan of Gujarat — desperate for Portuguese naval support against Mughal Emperor Humayun. Ceded Bassein and promised a base at Diu."},
+  {id:"MH4",cat:"Modern History",q:"St. Francis Xavier arrived in India (1542) alongside which Portuguese Governor-General?",a:"Martim Afonso de Sousa. Marked the shift from purely commercial/military to aggressive religious enterprise."},
+  {id:"MH5",cat:"Modern History",q:"João de Castro's most significant achievement was defending which fort in which year?",a:"Defense of Diu (1546) against the Gujarat Sultanate's massive siege. Permanently secured the 'Northern Province' for Portugal. Portuguese decline began after his death in 1548."},
+  {id:"MH6",cat:"Modern History",q:"San Thome (near modern Chennai) was established as a Portuguese settlement by which Governor-General?",a:"Nino de Cunha (3rd Portuguese GG). Also shifted capital from Cochin to Goa (1530) and secured the Treaty of Bassein (1534)."},
+  {id:"MH7",cat:"Modern History",q:"The Treaty of Yandabo (1826) was signed under Lord William Bentinck. True or False?",a:"False. Signed under Lord Amherst — during the First Anglo-Burmese War (1824–26). Bentinck succeeded Amherst."},
+  {id:"MH8",cat:"Modern History",q:"The Treaty of Titalia (1817) was signed with the Raja of Bhutan. True or False?",a:"False. Signed with the Raja of Sikkim (restoring Sikkimese territories seized by the Gorkhas). Lord Hastings was GG."},
+  {id:"MH9",cat:"Modern History",q:"Treaty of Lhasa (1904): expedition to which territory, and during whose viceroyship?",a:"Tibet (NOT Sikkim) — led by Francis Younghusband. During Lord Curzon's viceroyship. Goal: prevent Russian influence and secure trade routes into Tibet."},
+  {id:"MH10",cat:"Modern History",q:"Treaty of Gandamak (1879): which war followed it, and what did it establish?",a:"Second Anglo-Afghan War. Established British control over Afghanistan's external affairs. During Lord Lytton's tenure (1876–1880)."},
+  {id:"MH11",cat:"Modern History",q:"At the Battle of Wadgaon (1779) in the First Anglo-Maratha War, who was forced to surrender?",a:"The British surrendered to Scindia and were forced to return all territories acquired since 1773."},
+  {id:"MH12",cat:"Modern History",q:"Which treaty concluded the First Anglo-Maratha War and on what terms?",a:"Treaty of Salbai (1782). British retained Salsette; established 20 years of peace."},
+  {id:"MH13",cat:"Modern History",q:"In the Second Anglo-Maratha War, what did the Treaty of Surji-Anjangaon (1803) involve?",a:"Signed with Scindia (Daulat Rao Scindia). He ceded Delhi, Agra, and the Ganga valley to the British."},
+  {id:"MH14a",cat:"Modern History",q:"Which social reform saying is Gopal Hari Deshmukh associated with?",a:'"If religion does not sanction social reform, then change religion."'},
+  {id:"MH14b",cat:"Modern History",q:"Which three periodicals are associated with Gopal Hari Deshmukh?",a:"Gyan Prakash, Indu Prakash, and Lokhitawadi. He also started Hitechhu."},
+  {id:"MH15",cat:"Modern History",q:"The Sanyasi Revolt occurred in which region and inspired which novel?",a:"Bengal, 1770s. Suppressed under Warren Hastings. Inspired Anandmath (1882) by Bankim Chandra Chattopadhyay."},
+  {id:"MH16",cat:"Modern History",q:"What was the Dadni system?",a:"Merchants provided raw materials and advance payments to artisans. Merchants collected finished goods and sold at significant profit, while artisans remained underpaid and economically dependent."},
+  {id:"MH17",cat:"Modern History",q:"The Barrah Dacoity (1908): which organisation, and for what purpose?",a:"Hindustan Republican Association (HRA) under Ram Prasad Bismil. Purpose: raise funds for procuring arms — a classic 'swadeshi dacoity.'"},
+  {id:"MH18",cat:"Modern History",q:"Gandhi's 'a post-dated cheque on a crumbling bank' referred to which British proposal?",a:"The Cripps Mission (1942)."},
+  {id:"MH19",cat:"Modern History",q:"The Moonje-Rajah Pact (1931): who signed it, and what was its objective?",a:"B.S. Moonje and M.C. Rajah. Objective: prevent separate electorates for depressed classes by ensuring internal representation within the Hindu community — ahead of Round Table Conferences."},
+  {id:"MH20",cat:"Modern History",q:"The Deoli Plan: conceived by whom, and while imprisoned where?",a:"Jai Prakash Narayan (JPY), while imprisoned in Deoli Jail. Congress Socialist Party (CSP) plan for organised radical nationalist action beyond Satyagraha."},
+  {id:"MH21",cat:"Modern History",q:"The Mansfield Commission (1866) recommended gold coins. Which Viceroy was in office?",a:"Sir John Lawrence. (Trap: often wrongly listed as 1886 under Lord Dufferin in coaching notes.)"},
+  {id:"MH22",cat:"Modern History",q:"Indian Sandhurst Committee (1925): chaired by whom, for what purpose?",a:"Sir Andrew Skeen. To recommend gradual Indianisation of the officer cadre of the Indian Army."},
+  {id:"MH23",cat:"Modern History",q:"The Hilton Young Commission (1926) is best known for recommending which institution?",a:"The Reserve Bank of India (established 1935). Officially: Royal Commission on Indian Currency and Finance."},
+  {id:"MH24",cat:"Modern History",q:"The Chatfield Commission (1939) examined which area of Indian administration?",a:"Defence expenditure and modernisation of the Indian military — financial requirements and strategic preparedness."},
+  {id:"MH25",cat:"Modern History",q:"The Whitley Commission (1929) examined which area?",a:"Labour conditions — industrial working conditions, labour welfare, and industrial relations."},
+  {id:"MH26",cat:"Modern History",q:"The Fowler Committee (1898): official name and purpose?",a:"Indian Currency Committee. Appointed 29 April 1898 to examine the currency situation in India."},
+  {id:"MH27",cat:"Modern History",q:"Cornwallis's Judicial Plan of 1793 — its most significant reform?",a:"Separation of Executive and Judiciary. GG and Council became subject to judicial control of the Diwani Adalats for the first time. Provincial courts of appeal established at each division."},
+  {id:"MH28",cat:"Modern History",q:"Raja Ram Mohan Roy founded which newspaper specifically to campaign against Sati?",a:"Sambad Kaumudi (1821). He also started Mirat-ul-Akbar (1822)."},
+  {id:"MH29",cat:"Modern History",q:"William Adam's education reports (1835–38) surveyed indigenous education in which two regions?",a:"Bengal and Bihar. Found thriving community-supported vernacular education — challenging colonial claims that India had no pre-existing educational system."},
+  {id:"MH30",cat:"Modern History",q:"Butler Committee (1927): key recommendation regarding princely states?",a:"States should NOT be handed over to an Indian government without the states' own consent. Viceroy to represent the Crown in all dealings with states."},
+  {id:"MH31",cat:"Modern History",q:"Maclagan Committee (1914): subject and key recommendation?",a:"Cooperative movement. Recommended a three-tier structure for cooperative credit societies."},
+  {id:"MH32",cat:"Modern History",q:"Fort William (Kolkata) has been renamed to what, and it is the HQ of which Army Command?",a:"Vijay Durg. HQ of the Eastern Command of the Indian Army. Original fort completed in 1781."},
+  {id:"MH33",cat:"Modern History",q:"The 1923 Bombay Legislative Council resolution (S.K. Bole) provided the foundation for which of Ambedkar's movements?",a:"The Mahad Satyagraha (1927) — demanding access to the Chavadar Tank for the 'untouchable' classes."},
+  {id:"MH34",cat:"Modern History",q:"The single most significant commercial privilege in the Farrukhsiyar Farmans (1715)?",a:"The Company was permitted to mint coins valid throughout the Mughal Empire. Led by John Surman's mission to Emperor Farrukhsiyar."},
+  {id:"MH35",cat:"Modern History",q:"When did Al-Masudi visit India, where was he from, and what is his major work?",a:"Around 915–916 CE. Arab scholar from Baghdad, called the 'Herodotus of the Arabs.' Major work: Meadows of Gold (Muruj al-Dhahab)."},
+  {id:"MH36",cat:"Modern History",q:"Which dynasties were ruling during Al-Masudi's visit, and who did he consider India's greatest king?",a:"Rashtrakutas and Gurjara-Pratiharas. Greatest king: Rashtrakuta ruler Balhara (Vallabharaja). Travelled along western coast from Gujarat/Khambhat to the Malabar Coast."},
+  {id:"MH37",cat:"Modern History",q:"When did Al-Biruni arrive in India, where was he from, and what is his famous work?",a:"Around 1017 CE. Persian scholar from Khwarizm (present-day Uzbekistan). Came with Mahmud of Ghazni. Famous work: Kitab-ul-Hind, written in Arabic."},
+  {id:"MH38",cat:"Modern History",q:"When did Ibn Battuta arrive in India, what position did he hold, and what is his famous work?",a:"1333 CE. Moroccan traveller from Tangier. Appointed Qazi (Judge) of Delhi by Muhammad bin Tughlaq. In 1342 sent as Sultan's envoy to China. Work: Rihla (Arabic)."},
+  {id:"MH39",cat:"Modern History",q:"Correct chronological order of Al-Masudi, Al-Biruni, and Ibn Battuta's visits to India?",a:"Al-Masudi (10th Century CE) → Al-Biruni (11th Century CE) → Ibn Battuta (14th Century CE)."},
+  {id:"MH40",cat:"Modern History",q:"Where and when did the Mangarh Massacre occur, and who led the victims?",a:"Mangarh Hill, Rajasthan-Gujarat border; 17 November 1913. Over 1,500 Bhil tribals killed by British forces. Led by Govind Guru. Known as the 'Adivasi Jallianwala Bagh.'"},
+  {id:"MH41",cat:"Modern History",q:"Janjatiya Gaurav Divas commemorates the Mangarh Massacre. True or False?",a:"False. It commemorates the birth anniversary of Birsa Munda — not the Mangarh Massacre."},
+  {id:"MH42",cat:"Modern History",q:"Chronological sequence of states that accepted the Subsidiary Alliance (1798–1818)?",a:"Hyderabad (1798) → Mysore & Tanjore (1799) → Surat (1800) → Awadh (1801) → Peshwa (1802) → Bhonsle (1803) → Sindhia (1803–04) → Holkar (1818)."},
+  {id:"MH43",cat:"Modern History",q:"What key educational reform came from the Resolution of 1835 (Macaulay's Minute), and which GG implemented it?",a:"English became the official medium for higher education. Lord William Bentinck. Settled the Anglicist-Orientalist debate in favour of Anglicists."},
+  {id:"MH44",cat:"Modern History",q:"Which three territories were annexed during Lord Bentinck's tenure?",a:"Mysore (1831), Coorg (1834), and Central Cachar (1834)."},
+  {id:"MH45a",cat:"Modern History",q:"What language reform did Lord Bentinck introduce in the courts?",a:"Allowed vernacular languages (Persian and local tongues) in lower courts; made English the language of higher courts."},
+  {id:"MH45b",cat:"Modern History",q:"Which courts did Lord Bentinck abolish, and to whom did he transfer their duties?",a:"Abolished provincial courts of appeal and circuit (originally set up by Cornwallis). Transferred duties to newly appointed Commissioners of Revenue and Circuit."},
+  {id:"AM1",cat:"Ancient & Medieval History",q:"Arab traveller Sulaiman (851 CE) described Mihira Bhoja as what, and why?",a:"'Greatest enemy of the Arab faith' — because Bhoja's powerful cavalry halted Arab expansion from Sindh into mainland India."},
+  {id:"AM2",cat:"Ancient & Medieval History",q:"Mihira Bhoja issued coins with which emblem, and what title did this earn him?",a:"Varaha (boar) incarnation of Lord Vishnu. Title: Adivaraha. Capital: Kannauj. Empire: Himalayan foothills (N) to Narmada (S), Bengal (E) to Sindh (W)."},
+  {id:"AM3",cat:"Ancient & Medieval History",q:"Which Nikaya of the Sutta Pitaka arranges teachings in numerical order?",a:"Anguttara Nikaya. (Samyutta = by theme; Digha = long discourses; Khuddaka = smaller texts including Dhammapada, Jataka, Theragatha, Therigatha.)"},
+  {id:"AM4",cat:"Ancient & Medieval History",q:"Which text is called the 'Geeta of Buddhism'?",a:"Dhammapada — a collection of verses on ethical sayings, part of the Khuddaka Nikaya."},
+  {id:"AM5",cat:"Ancient & Medieval History",q:"Naishadhiyacharita is part of the Brihattrayi. From which common epic source do all three Brihattrayi works draw?",a:"The Mahabharata. (Kiratarjuniya by Bharavi; Shishupalavadha by Magha from Sabha Parva; Naishadhiyacharita by Sriharsha.)"},
+  {id:"AM6",cat:"Ancient & Medieval History",q:"Shishupalavadha is drawn from which specific Parva, and what is its central event?",a:"Sabha Parva. Krishna beheads King Shishupala at Yudhishthira's Rajasuya Yajna. By Magha (7th–8th C CE); 20 cantos, 1550 verses."},
+  {id:"AM7",cat:"Ancient & Medieval History",q:"What is the central theme of Kiratarjuniya, and who wrote it?",a:"By Bharavi (6th C CE). Arjuna's penance and his battle with Lord Shiva — disguised as a Kirata (mountain hunter) — before Shiva grants him the Pashupata weapon."},
+  {id:"AM8",cat:"Ancient & Medieval History",q:"Urubhanga by Bhasa is rare in Sanskrit literature for which reason?",a:"It is a tragedy — depicting the death of Duryodhana (breaking of his thighs by Bhima). Extremely rare in classical Sanskrit drama. Bhasa predates Kalidasa."},
+  {id:"AM9",cat:"Ancient & Medieval History",q:"Why is Mrichchhakatika by Shudraka considered a social outlier in Sanskrit drama?",a:"Social drama (Prakarana genre) set in Ujjayini, featuring commoners — merchant Charudatta and courtesan Vasantasena. Title = 'The Little Clay Cart.'"},
+  {id:"AM10",cat:"Ancient & Medieval History",q:"Distinguish Dravyaratnakara Nighantu from Dravyanamakara Nighantu.",a:"Dravyaratnakara: by Mudgala Pandita (1480 AD); 18-chapter lexicon on Dravyaguna (pharmacology). Dravyanamakara: by Bhisma Vaidya; 182 verses; focused on homonyms to avoid plant identification errors."},
+  {id:"AM11a",cat:"Ancient & Medieval History",q:"Kshanika-vada (doctrine of momentariness) belongs to Buddhism or Jainism?",a:"Buddhism. It holds that reality exists only for a moment (kshana) and is constantly perishing — nothing is permanent."},
+  {id:"AM11b",cat:"Ancient & Medieval History",q:"Anekantavada belongs to which school, and what does it mean?",a:"Jainism. Means 'Non-absolutism' — reality is complex and has multiple, valid perspectives or sides."},
+  {id:"EG1",cat:"Environment & Geography",q:"Carbon fertilization improves plant water-use efficiency. What is the mechanism?",a:"Higher CO₂ allows plants to keep stomata less open, losing less water through evaporation — improving drought tolerance."},
+  {id:"EG2",cat:"Environment & Geography",q:"Brown Carbon and Black Carbon have the same sources. True or False?",a:"False. Brown Carbon: low-temperature biomass burning (wildfires, agricultural stubble, household fuels). Black Carbon: elemental soot from high-temperature combustion (diesel, coal)."},
+  {id:"EG3",cat:"Environment & Geography",q:"Among CO₂, methane, nitrous oxide, and SF₆ — which has the highest 100-year GWP?",a:"Sulfur hexafluoride (SF₆), GWP ~24,300. Order: CO₂ (1) < Methane (27–30) < Nitrous oxide (273) < SF₆ (24,300)."},
+  {id:"EG4",cat:"Environment & Geography",q:"Halons are controlled under the Montreal Protocol primarily for their high GWP or high ODP?",a:"High Ozone-Depleting Potential (ODP) — NOT their GWP. The Kigali Amendment targets GWP substances (HFCs)."},
+  {id:"EG5",cat:"Environment & Geography",q:"Distinguish Purple Carbon and Teal Carbon.",a:"Purple Carbon: engineered capture — power plant flue gases or Direct Air Capture (technology-based). Teal Carbon: captured by freshwater ecosystems (lakes, ponds, marshes, inland wetlands)."},
+  {id:"EG6",cat:"Environment & Geography",q:"Who are the major buyers and sellers of carbon credits globally?",a:"Buyers: Japan, EU, Singapore. Sellers: India, China."},
+  {id:"EG7",cat:"Environment & Geography",q:"Ocean Iron Fertilization targets HNLC regions. What does HNLC stand for and what is the limiting factor?",a:"High-Nutrient, Low-Chlorophyll. Limiting factor: iron. Small additions trigger massive phytoplankton blooms that absorb atmospheric CO₂."},
+  {id:"EG8",cat:"Environment & Geography",q:"Who publishes the State of the Global Climate Report?",a:"World Meteorological Organization (WMO)."},
+  {id:"EG9a",cat:"Environment & Geography",q:"How many missions are under the National Action Plan on Climate Change (NAPCC)?",a:"Eight missions."},
+  {id:"EG9b",cat:"Environment & Geography",q:"Which two NAPCC missions deal with (a) the Himalayan ecosystem and (b) energy efficiency?",a:"(a) National Mission for Sustaining the Himalayan Ecosystem; (b) National Mission for Enhanced Energy Efficiency."},
+  {id:"EG10",cat:"Environment & Geography",q:"BEE's Labelling Programme covers which categories of appliances?",a:"Frost-free and direct-cool refrigerators, room ACs, electric water heaters, colour TVs, ceiling fans, tubular and LED lamps, distribution transformers. 1-to-5-star rating under Energy Conservation Act, 2001."},
+  {id:"EG11",cat:"Environment & Geography",q:"What is Radiative Forcing, and what does a positive value indicate?",a:"Imbalance between incoming solar energy and outgoing heat; measured in W/m². Positive RF = Earth absorbs more than it radiates → warming."},
+  {id:"EG12a",cat:"Environment & Geography",q:"Which Earth Summit birthed UNEP?",a:"Stockholm, 1972."},
+  {id:"EG12b",cat:"Environment & Geography",q:"Which Earth Summit produced Agenda 21 and the three major environmental treaties (UNFCCC, CBD, UNCCD)?",a:"Rio de Janeiro, 1992."},
+  {id:"EG12c",cat:"Environment & Geography",q:"Which Earth Summit first introduced the concept of the SDGs?",a:"Rio+20, 2012 (Rio de Janeiro). After this, decadal Earth Summits concluded — replaced by the annual HLPF."},
+  {id:"EG12d",cat:"Environment & Geography",q:"Which Earth Summit focused primarily on poverty eradication and public-private partnerships?",a:"Johannesburg, 2002 (World Summit on Sustainable Development)."},
+  {id:"EG13",cat:"Environment & Geography",q:"India's three GIAHS sites — Koraput, Kuttanad, and what is the third?",a:"Kashmir's traditional saffron agro-pastoral cultivation system. GIAHS launched by FAO in 2002."},
+  {id:"EG14",cat:"Environment & Geography",q:"The Kigali Amendment (2016) targets the complete elimination of HFCs. True or False?",a:"False. Phase-DOWN (80–85% reduction by 2045), not elimination. Developed nations started 2019; India ratified 2021, phase-down begins 2028."},
+  {id:"EG15",cat:"Environment & Geography",q:"Environment Audit Rules 2025: what new professional category, and who regulates them?",a:"Registered Environment Auditors (REAs) — only REAs may conduct environmental auditing. Regulated by the Environment Audit Designated Agency (EADA)."},
+  {id:"EG16",cat:"Environment & Geography",q:"The Amur Falcon is Critically Endangered on the IUCN Red List. True or False?",a:"False. Least Concern (IUCN). Breeds in northern China/eastern Russia; migrates to southern Africa via Nagaland, Manipur, NE India (Oct–Dec)."},
+  {id:"EG17",cat:"Environment & Geography",q:"The C-FLOOD platform currently covers which three river basins?",a:"Mahanadi, Godavari, and Tapi. Uses 2-D hydrodynamic modelling."},
+  {id:"EG18",cat:"Environment & Geography",q:"The BBNJ Agreement — is the GEF its financial mechanism? True or False?",a:"True. GEF is financial mechanism for six conventions: CBD, UNFCCC, Stockholm (POPs), UNCCD, Minamata on Mercury, and BBNJ Agreement. BBNJ is the newest."},
+  {id:"EG19",cat:"Environment & Geography",q:"Green Climate Fund (GCF): established at which COP, and what is its mandated funding split?",a:"COP16 (2010, Cancún). Mandatory 50% mitigation + 50% adaptation. At least half of adaptation funds to LDCs, SIDS, and African nations."},
+  {id:"EG20",cat:"Environment & Geography",q:"IRENA is a UN specialised agency. True or False?",a:"False. Independent intergovernmental organisation, established 2009. HQ: Abu Dhabi, UAE (NOT Vienna). Publishes World Energy Transitions Outlook (WETO)."},
+  {id:"EG21a",cat:"Environment & Geography",q:"A heat wave is declared when temperature departure from normal falls in which range?",a:"4.5°C to 6.4°C above normal = heat wave. Above 6.4°C departure = severe heat wave."},
+  {id:"EG21b",cat:"Environment & Geography",q:"What absolute temperature thresholds must first be crossed before heat wave criteria apply?",a:"Plains: maximum temperature ≥40°C. Hilly regions: ≥30°C. Actual temp ≥45°C = heat wave; ≥47°C = severe heat wave."},
+  {id:"EG22",cat:"Environment & Geography",q:"SPAI 2019 — which state has the highest snow leopard population?",a:"Ladakh (477). Followed by Uttarakhand (124), HP (51), Arunachal Pradesh (36), Sikkim (21), J&K (9). Total India: ~718."},
+  {id:"EG23",cat:"Environment & Geography",q:"Brumation is the dormancy state specific to which class of animals?",a:"Reptilia (reptiles) — equivalent to mammalian hibernation. Metabolism slows significantly; reptiles can go weeks/months without eating."},
+  {id:"EG24",cat:"Environment & Geography",q:"The Bassein gas field is in which offshore basin?",a:"Mumbai Offshore Basin (Arabian Sea, West Coast) — one of India's largest natural gas fields."},
+  {id:"EG25",cat:"Environment & Geography",q:"Which country holds the largest share of the Zambezi River Basin?",a:"Zambia (40.7%). Followed by Angola (18.2%) and Zimbabwe (18.0%). 8 countries total share the basin."},
+  {id:"EG26",cat:"Environment & Geography",q:"India is the world's largest exporter of which agricultural commodity?",a:"Castor oil — ~90% of the world's total requirement. Gujarat accounts for ~80% of India's production; Rajasthan is second."},
+  {id:"EG27",cat:"Environment & Geography",q:"Which state leads gold production in India, and which has the largest reserves?",a:"Production: Karnataka (Hutti Gold Mine, 80%+ of national output). Reserves: Bihar (~45% of primary gold ore reserves)."},
+  {id:"EG28",cat:"Environment & Geography",q:"Which country is the world's largest producer of silver?",a:"Mexico."},
+  {id:"EG29a",cat:"Environment & Geography",q:"Where is the Vikramshila Gangetic Dolphin Sanctuary (VGDS), and how long a stretch of Ganga does it cover?",a:"Bhagalpur district, Bihar. Covers ~50 km of the Ganga. India's only dedicated sanctuary for Gangetic River Dolphins."},
+  {id:"EG29b",cat:"Environment & Geography",q:"In Gangetic River Dolphins, which sex is larger — male or female?",a:"Females are larger than males — reversed sexual dimorphism, unusual among mammals."},
+  {id:"EG30",cat:"Environment & Geography",q:"Marine bioluminescence (blue tide) — which organisms, which chemicals, and its ecological purpose?",a:"Marine dinoflagellates (plankton). Chemicals: luciferin and luciferase, activated by water disturbance. Purpose: defensive — startles predators or attracts secondary predators."},
+  {id:"EG31",cat:"Environment & Geography",q:"The Super Pollutant Country Action Accelerator (COP30, CCAC) targets CO₂ as a primary pollutant. True or False?",a:"False. Targets: Methane, Black Carbon, HFCs, tropospheric ozone precursors. Explicitly EXCLUDES: CO₂, NO₂, SF₆."},
+  {id:"EG32",cat:"Environment & Geography",q:"The Antarctic Circumpolar Current is slowing — what is the primary mechanism?",a:"Glacial meltwater dilutes ocean salinity → less dense water → heavy water stops sinking → thermohaline circulation weakens → ACC slows."},
+  {id:"EG33",cat:"Environment & Geography",q:"The FCPF was created by which institution to support which strategy?",a:"World Bank (2008). Supports REDD+ (Reducing Emissions from Deforestation and forest Degradation) — readiness, capacity-building, performance-based payments."},
+  {id:"EG34",cat:"Environment & Geography",q:"The CGRFA was established under the Convention on Biological Diversity. True or False?",a:"False. Established 1983 by FAO Conference — predating the CBD by nearly a decade. Secretariat: FAO HQ, Rome."},
+  {id:"EG35",cat:"Environment & Geography",q:"Diatoms: which type of organism, and what is their ecological role?",a:"Unicellular algae. Perform photosynthesis; among the most important primary producers in aquatic food chains; contribute significantly to global oxygen production."},
+  {id:"EG36",cat:"Environment & Geography",q:"The Global River Cities Alliance (GRCA) was launched at which COP and by which Indian institution?",a:"COP28 (Dubai, December 2023). Launched by NMCG (National Mission for Clean Ganga) under Ministry of Jal Shakti."},
+  {id:"EG37",cat:"Environment & Geography",q:"Warsaw International Mechanism (WIM): established at which COP, and what does it address?",a:"COP19 (2013). Addresses loss and damage from climate change in vulnerable developing countries. Santiago Network (2019) sits under WIM for technical assistance."},
+  {id:"EG38",cat:"Environment & Geography",q:"The IPSF was launched in 2019 — is it a G20 initiative?",a:"No. Launched by EU + Argentina, Canada, Chile, China, India, Kenya, Morocco. NOT a G20 initiative."},
+  {id:"EG39",cat:"Environment & Geography",q:"Bonn Convention (CMS): when did India host the 13th COP, and which three species were added?",a:"Gandhinagar, Gujarat, 2020. Species added: Great Indian Bustard, Asian Elephant, and Smooth-coated Otter."},
+  {id:"EG40",cat:"Environment & Geography",q:"What causes ocean acidification, and which marine organisms are most threatened?",a:"CO₂ absorbed by oceans forms carbonic acid → lowers ocean pH. Most threatened: organisms with calcium carbonate shells/skeletons — corals, molluscs, echinoderms."},
+  {id:"EG41",cat:"Environment & Geography",q:"Little Prespa Lake — where is it, and what is happening to it?",a:"Junction of North Macedonia, Albania, and Greece (transboundary). Rising temperatures and reduced snowfall are transforming it from a clear lake into a marshy wetland."},
+  {id:"EG42",cat:"Environment & Geography",q:"What is the UNEP Faith for Earth Initiative?",a:"Flagship UNEP programme. Recognises that religion and spirituality hold deep environmental wisdom. Promotes faith-based organisations as custodians of environmental sustainability."},
+  {id:"EG43",cat:"Environment & Geography",q:"What is Mission Sahbhagita?",a:"Launched by MoEFCC in 2022. Objective: participatory conservation and wise use of wetlands, using a community ownership approach."},
+  {id:"EG44",cat:"Environment & Geography",q:"Caracal cat: IUCN status, travel habits, and Indian range?",a:"IUCN: Least Concern globally. Nocturnal — travels up to 20 km/night. In India: primarily Rajasthan and Gujarat. Also found across Africa, Middle East, Central Asia."},
+  {id:"EG45",cat:"Environment & Geography",q:"Distinguish repowering from refurbishing in wind energy.",a:"Repowering: replacing older/smaller turbines with newer larger ones. Refurbishing: improving existing turbines — increasing height, changing blades, higher-capacity gearbox — without full replacement."},
+  {id:"EG46",cat:"Environment & Geography",q:"India's cocoa production: global rank, and state-wise order within India?",a:"India ranks ~14th–16th globally. Dominated globally by Ivory Coast (~40%), Ghana, Indonesia, Ecuador. Within India: Andhra Pradesh > Kerala > Karnataka > Tamil Nadu."},
+  {id:"EG47",cat:"Environment & Geography",q:"What is e-methanol and how is it produced?",a:"Green hydrogen (water electrolysis via solar/wind) + captured CO₂ (industrial emissions or Direct Air Capture). Compatible with most existing ICEs without major modifications."},
+  {id:"EG48",cat:"Environment & Geography",q:"Red-crowned Roofed Turtle (Batagur kachuga): IUCN status and current Indian range?",a:"Critically Endangered (IUCN). Native to Ganges Basin. Now largely restricted to the Chambal River; 20 individuals recently reintroduced to the Ganga after a 30-year absence."},
+  {id:"EG49",cat:"Environment & Geography",q:"Softshell Turtle (Nilssonia gangetica): IUCN status and correct zoological classification?",a:"Endangered (IUCN). Class Reptilia — NOT an amphibian."},
+  {id:"EG50",cat:"Environment & Geography",q:"Salamanders are classified as reptiles. True or False?",a:"False. Class Amphibia — moist-skinned, metamorphosing, moisture-dependent. 132 salamander species are Critically Endangered (IUCN) as of 2025."},
+  {id:"EG51",cat:"Environment & Geography",q:"Which four organisations launched the Net-Zero Nature-Positive Accelerator Integrated Program?",a:"UNEP, GEF (Global Environment Facility), CAF (Development Bank of Latin America), and ADB. Goal: align climate and biodiversity goals."},
+  {id:"EG52",cat:"Environment & Geography",q:"Tenkana jayamangali, Piratula acuminata, and Mimetus spinatus — what are these organisms?",a:"Spider species recently discovered/reported in India. They are arthropods, not insects."},
+  {id:"EG53",cat:"Environment & Geography",q:"London Convention (1972): what type of pollution does it address, and is India a party?",a:"Pollution by deliberate dumping of wastes at sea. India is NOT a party. 87 states are party. In force since 1975."},
+  {id:"EG54",cat:"Environment & Geography",q:"Water Convention (Helsinki Convention, 1992): original scope, and when opened globally?",a:"Originally pan-European. Opened to all UN member states in 2016. Legally binding; requires prevention of transboundary water impacts."},
+  {id:"EG55",cat:"Environment & Geography",q:"Why is the Moon proposed as a gravitational wave detector site?",a:"No atmosphere (no pressure/wind noise), low seismic activity, no oceans/weather, weaker gravity (1/6th of Earth's) providing better isolation."},
+  {id:"EG56",cat:"Environment & Geography",q:"The Global Methane Pledge is supported by which UNEP system?",a:"Methane Alert and Response System (MARS), launched at COP27 (2022). Part of IMEO (International Methane Emissions Observatory)."},
+  {id:"EG57a",cat:"Environment & Geography",q:"Panna Tiger Reserve: state, and which river runs through it?",a:"Madhya Pradesh. Ken River. Ecosystem: dry deciduous forest."},
+  {id:"EG57b",cat:"Environment & Geography",q:"Satkosia Tiger Reserve: state, and what defines its geography?",a:"Odisha. Defined by the gorge formed by the Mahanadi River."},
+  {id:"EG57c",cat:"Environment & Geography",q:"Achanakmar Tiger Reserve: state, and which river sustains it?",a:"Chhattisgarh. Maniyari River — a tributary of the Mahanadi basin."},
+  {id:"EG57d",cat:"Environment & Geography",q:"Mudumalai Tiger Reserve: state, which Biosphere Reserve, and which river forms its notable gorge?",a:"Tamil Nadu. Part of the Nilgiri Biosphere Reserve. Moyar River forms the Moyar Gorge."},
+  {id:"EG58",cat:"Environment & Geography",q:"India's first DNA-based synchronous elephant estimation (WII) — top three states and combined share?",a:"Karnataka (6,013), Assam (4,159), Tamil Nadu (3,136). Together ≈ 60% of India's total wild elephant population."},
+  {id:"ST1",cat:"Science & Technology",q:"The Combination Therapeutic Implant (INST/DST) — does it activate or deactivate T-cells?",a:"Activates T-cells and dendritic cells. Dual approach: chemotherapy + phototherapy at the surgical site. Prevents tumour recurrence without systemic chemotherapy toxicity."},
+  {id:"ST2",cat:"Science & Technology",q:"Cytokine Release Syndrome (CRS) is a side effect of which cancer therapy?",a:"CAR T-cell therapy. Symptoms: fever, nausea, fatigue, body aches. Can escalate rapidly to life-threatening."},
+  {id:"ST3",cat:"Science & Technology",q:"A CCD (Charge-Coupled Device) works on which physical principle?",a:"Photoelectric Effect. Photons hit silicon pixels and knock electrons loose; number of electrons is proportional to light intensity. Enabled transition from chemical film to digital imaging."},
+  {id:"ST4",cat:"Science & Technology",q:"Phthalates are added to plastics as plasticisers — how do they act as endocrine disruptors?",a:"They act as anti-androgens — interfering with reproductive hormones, development, and fertility."},
+  {id:"ST5",cat:"Science & Technology",q:"PFAS are called 'forever chemicals' because of which specific chemical property?",a:"The carbon-fluorine (C-F) bond — one of the strongest bonds in chemistry — makes PFAS virtually non-biodegradable in the environment and the human body."},
+  {id:"ST6",cat:"Science & Technology",q:"Perchlorate disrupts thyroid function by blocking which transporter protein?",a:"Sodium-iodide symporter (NIS). Perchlorate has higher affinity for NIS than iodide itself — reduces iodine uptake and thyroid hormone (T3/T4) production."},
+  {id:"ST7",cat:"Science & Technology",q:"Phenylmercuric Acetate (PMA) is more dangerous than inorganic mercury because of which property?",a:"Lipid-solubility — the phenyl ring allows mercury to cross biological membranes, the blood-brain barrier, and the placental barrier. Far greater neurological damage than inorganic mercury."},
+  {id:"ST8a",cat:"Science & Technology",q:"Perovskite solar cells: crystal structure formula, and what record efficiency has IIT Bombay reported?",a:"ABX₃ (A and B are cations; X is an anion). IIT Bombay reported >26% efficiency. Advantages: cheap, lightweight, compatible with flexible devices."},
+  {id:"ST8b",cat:"Science & Technology",q:"What are the two main limitations of Perovskite solar cells?",a:"(1) Poor stability — degrades rapidly in heat, moisture, oxygen, or sunlight. (2) Lead toxicity — most high-efficiency cells use lead, posing environmental and health risks."},
+  {id:"ST9",cat:"Science & Technology",q:"Three Indian microalgae strains sent to the ISS under BioE3 policy, and for what purpose?",a:"Chlorella sorokiniana-I, Parachlorella kessleri-I, Dysmorphococcus globosus-HI. Purpose: studying microgravity behaviour for space life-support systems (they photosynthesize: CO₂ → O₂ + biomass)."},
+  {id:"ST10",cat:"Science & Technology",q:"SAF (Sustainable Aviation Fuel) requires engine modifications to be used. True or False?",a:"False. SAF is a 'drop-in' fuel — 100% compatible with existing engines and refuelling infrastructure. India's CORSIA targets: 1% (2027), 2% (2028), 5% (2030)."},
+  {id:"ST11",cat:"Science & Technology",q:"QR code scanning requires an internet connection. True or False?",a:"False. Scanning and decoding is offline. Internet only needed if decoded content is a web link. Reed-Solomon error-correction means QR codes scan even if partially damaged."},
+  {id:"ST12",cat:"Science & Technology",q:"What is 'Quishing'?",a:"QR code phishing — malicious QR codes trick users into visiting fake websites or fraudulent payment portals."},
+  {id:"ST13",cat:"Science & Technology",q:"EnteroMix is a vaccine that prevents colorectal cancer. True or False?",a:"False. It is a therapeutic mRNA vaccine — treats existing tumours using the patient's own RNA to train the immune system against specific cancer cells. Developed in Russia."},
+  {id:"ST14",cat:"Science & Technology",q:"What is BPA (Bisphenol A), and why is it a concern?",a:"Synthetic chemical used as the building block of polycarbonate plastics and epoxy resins. An established endocrine-disrupting chemical (EDC) — mimics oestrogen and disrupts hormonal function."},
+  {id:"ST15",cat:"Science & Technology",q:"What is Isobutyl Paraben, and what is it used for?",a:"Synthetic preservative from the paraben family. Used in cosmetics, pharmaceuticals, and food as a broad-spectrum antimicrobial. Classified as an EDC (endocrine-disrupting chemical)."},
+  {id:"ST16",cat:"Science & Technology",q:"Arrange the electromagnetic spectrum in order of increasing frequency.",a:"Radio waves → Microwaves → Infrared → Visible light → Ultraviolet → X-rays → Gamma rays. All travel at ~3×10⁸ m/s in vacuum."},
+];
+
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+const CATS = ["All","Misc","International Relations","Economy","Constitution & Polity","Modern History","Ancient & Medieval History","Environment & Geography","Science & Technology"];
+const SHORT = {"All":"All","Misc":"Misc","International Relations":"Intl. Rel.","Economy":"Economy","Constitution & Polity":"Polity","Modern History":"Mod. History","Ancient & Medieval History":"Ancient Hist.","Environment & Geography":"Env. & Geo.","Science & Technology":"Sci. & Tech."};
+const CLR = {
+  "Misc":                       {h:"#166534",bg:"#dcfce7",tx:"#14532d",bd:"#4ade80"},
+  "International Relations":    {h:"#1e40af",bg:"#dbeafe",tx:"#1e3a8a",bd:"#60a5fa"},
+  "Economy":                    {h:"#92400e",bg:"#fef3c7",tx:"#78350f",bd:"#f59e0b"},
+  "Constitution & Polity":      {h:"#581c87",bg:"#f3e8ff",tx:"#4a044e",bd:"#c084fc"},
+  "Modern History":             {h:"#9f1239",bg:"#ffe4e6",tx:"#881337",bd:"#fb7185"},
+  "Ancient & Medieval History": {h:"#713f12",bg:"#fef9c3",tx:"#5c3007",bd:"#facc15"},
+  "Environment & Geography":    {h:"#064e3b",bg:"#d1fae5",tx:"#022c22",bd:"#34d399"},
+  "Science & Technology":       {h:"#0c4a6e",bg:"#e0f2fe",tx:"#082f49",bd:"#38bdf8"},
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let prog = {};
+let cat  = "All";
+let mode = "all";
+let deck = [...CARDS];
+let idx  = 0;
+let flipped = false;
+let busy = false;
+
+// ─── PERSISTENCE ─────────────────────────────────────────────────────────────
+try { const s = localStorage.getItem("upsc_fc_v3"); if (s) prog = JSON.parse(s); } catch(_){}
+
+function save() {
+  try { localStorage.setItem("upsc_fc_v3", JSON.stringify(prog)); } catch(_){}
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function getFiltered() {
+  return deck.filter(c => {
+    if (cat !== "All" && c.cat !== cat) return false;
+    const s = prog[c.id];
+    if (mode === "unseen") return !s;
+    if (mode === "review") return s === "review";
+    return true;
+  });
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+}
+
+function getBase() {
+  return cat === "All" ? CARDS : CARDS.filter(c => c.cat === cat);
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  const filtered = getFiltered();
+  const safeIdx = Math.min(idx, Math.max(0, filtered.length - 1));
+  const card = filtered[safeIdx] || null;
+  const base = getBase();
+  const known  = base.filter(c => prog[c.id] === "known").length;
+  const rev    = base.filter(c => prog[c.id] === "review").length;
+  const unseen = base.length - known - rev;
+  const pct    = base.length > 0 ? Math.round(((known + rev) / base.length) * 100) : 0;
+
+  // Stats
+  document.getElementById("stat-known").textContent  = known;
+  document.getElementById("stat-review").textContent = rev;
+  document.getElementById("stat-unseen").textContent = unseen;
+  document.getElementById("stat-pct").textContent    = pct + "%";
+  document.getElementById("prog-known-bar").style.width  = (base.length > 0 ? (known / base.length) * 100 : 0) + "%";
+  document.getElementById("prog-review-bar").style.width = (base.length > 0 ? (rev   / base.length) * 100 : 0) + "%";
+
+  // Counter
+  document.getElementById("card-counter").textContent =
+    filtered.length > 0 ? `Card ${safeIdx + 1} of ${filtered.length}` : "No cards";
+
+  // Review filter button label
+  document.getElementById("review-filter-btn").textContent = `Review (${rev})`;
+
+  // Reset button visibility
+  document.getElementById("reset-btn").style.display = Object.keys(prog).length > 0 ? "" : "none";
+
+  // Card or empty state
+  const flipWrap  = document.getElementById("flip-container");
+  const emptyWrap = document.getElementById("empty-state");
+
+  if (!card) {
+    flipWrap.style.display  = "none";
+    emptyWrap.style.display = "flex";
+    const msgs = { unseen: "All cards seen! 🎉", review: "No cards to review!", all: "No cards match." };
+    document.getElementById("empty-text").textContent = msgs[mode] || "No cards.";
+    return;
+  }
+
+  flipWrap.style.display  = "";
+  emptyWrap.style.display = "none";
+
+  const cm = CLR[card.cat];
+
+  // Front
+  const qTag = document.getElementById("q-cat-tag");
+  qTag.textContent = card.cat;
+  qTag.style.background = cm.bg;
+  qTag.style.color = cm.tx;
+  qTag.style.border = `1px solid ${cm.bd}`;
+  document.getElementById("question-text").textContent = card.q;
+
+  // Back
+  const aTag = document.getElementById("a-cat-tag");
+  aTag.textContent = "Answer";
+  aTag.style.background = cm.bg;
+  aTag.style.color = cm.tx;
+  aTag.style.border = `1px solid ${cm.bd}`;
+  document.getElementById("face-back").style.border = `1.5px solid ${cm.bd}`;
+  document.getElementById("face-back").style.borderLeft = `4px solid ${cm.h}`;
+  document.getElementById("answer-text").textContent = card.a;
+
+  // Flip state
+  document.getElementById("flip-inner").classList.toggle("flipped", flipped);
+  document.getElementById("flip-btn").textContent = flipped ? "Show Question" : "Show Answer";
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function go(dir) {
+  if (busy) return;
+  busy = true;
+  flipped = false;
+  const filtered = getFiltered();
+  idx = idx + dir;
+  if (idx < 0) idx = filtered.length - 1;
+  if (idx >= filtered.length) idx = 0;
+  render();
+  setTimeout(() => busy = false, 200);
+}
+
+function mark(status) {
+  const filtered = getFiltered();
+  const card = filtered[Math.min(idx, filtered.length - 1)];
+  if (!card) return;
+  prog[card.id] = status;
+  save();
+  go(1);
+}
+
+// ─── CATEGORY TABS ───────────────────────────────────────────────────────────
+function buildCats() {
+  const wrap = document.getElementById("cats");
+  wrap.innerHTML = "";
+  CATS.forEach(c => {
+    const cnt = c === "All" ? CARDS.length : CARDS.filter(x => x.cat === c).length;
+    const btn = document.createElement("button");
+    btn.className = "catbtn" + (cat === c ? " on" : "");
+    btn.textContent = `${SHORT[c]} (${cnt})`;
+    btn.onclick = () => { cat = c; idx = 0; flipped = false; buildCats(); render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+// ─── EVENTS ──────────────────────────────────────────────────────────────────
+document.getElementById("flip-container").onclick = () => { flipped = !flipped; render(); };
+document.getElementById("flip-btn").onclick = (e) => { e.stopPropagation(); flipped = !flipped; render(); };
+document.getElementById("prev-btn").onclick = () => go(-1);
+document.getElementById("next-btn").onclick = () => go(1);
+document.getElementById("btn-review").onclick = () => mark("review");
+document.getElementById("btn-known").onclick  = () => mark("known");
+
+document.getElementById("shuffle-btn").onclick = () => {
+  shuffleDeck(); idx = 0; flipped = false; render();
+};
+
+document.getElementById("reset-btn").onclick = () => {
+  if (confirm("Reset all progress?")) {
+    prog = {}; save(); idx = 0; flipped = false; render();
+  }
+};
+
+// Filter buttons
+document.getElementById("filter-btns").onclick = (e) => {
+  const btn = e.target.closest(".fbtn");
+  if (!btn) return;
+  mode = btn.dataset.mode;
+  idx = 0; flipped = false;
+  document.querySelectorAll(".fbtn").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+  render();
+};
+
+// Keyboard
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") go(1);
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === " ") { e.preventDefault(); flipped = !flipped; render(); }
+  else if (e.key === "k") mark("known");
+  else if (e.key === "r") mark("review");
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+buildCats();
+render();
+</script>
+</body>
+</html>
